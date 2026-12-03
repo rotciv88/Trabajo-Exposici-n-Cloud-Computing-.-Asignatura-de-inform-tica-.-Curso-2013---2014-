@@ -1,0 +1,23 @@
+<style>
+  /* Bloquear selección de texto, pero permitir clic en enlaces */
+  body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+</style>
+
+<script>
+  // Deshabilitar clic derecho
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+  });
+  
+  // Deshabilitar copiar/cortar
+  ['copy', 'cut'].forEach(function(event) {
+    document.addEventListener(event, function(e) {
+      e.preventDefault();
+    });
+  });
+</script>

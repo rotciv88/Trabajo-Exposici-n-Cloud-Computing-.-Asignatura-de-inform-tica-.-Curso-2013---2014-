@@ -1,20 +1,23 @@
-<style>
- <head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Presentación Cloud Computing</title>
 
-    <!-- Etiquetas Open Graph para la vista previa en LinkedIn -->
+    <!-- Open Graph para LinkedIn -->
     <meta property="og:title" content="Presentación Cloud Computing">
     <meta property="og:description" content="Presentación sobre Cloud Computing con hipervínculos interactivos.">
-    <!-- IMPORTANTE: Reemplaza 'TU-USUARIO' y 'TU-REPOSITORIO' por los datos reales -->
-    <meta property="og:image" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/Cloud compiuting A.M.V. Presentacion.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/">
+    <meta property="og:image" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/Cloud%20compiuting%20A.M.V.%20Presentacion.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
-    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/Cloud%20compiuting%20A.M.V.%20Presentacion.jpg">
 
     <style>
-        /* Protección anticopia: bloquea la selección de texto en la página */
         body {
             margin: 0;
             padding: 0;
@@ -40,34 +43,30 @@
         }
     </style>
 </head>
-  /* Bloquear selección de texto, pero permitir clic en enlaces */
-  body {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-  }
-</style>
+<body>
 
-<script>
-  // Deshabilitar clic derecho
-  document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-  });
-  
-  // Deshabilitar copiar/cortar
-  ['copy', 'cut'].forEach(function(event) {
-    document.addEventListener(event, function(e) {
-      e.preventDefault();
-    });
-  });
-</script>
+    <div class="slide-container" id="presentation">
+        <iframe 
+            src="Cloud compiuting A.M.V. Presentacion.pdf" 
+            title="Presentación Cloud Computing PDF">
+        </iframe>
+    </div>
 
-<div class="slide-container" id="presentation">
-    <embed
-        src="Cloud compiuting A.M.V. Presentacion.pdf" 
-        width="100%" 
-          style="height: 90vh; border: none;">
-        style="border: none;">
-    </>
-</div>
+    <script>
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        ['copy', 'cut'].forEach(function(event) {
+            document.addEventListener(event, function(e) {
+                e.preventDefault();
+            });
+        });
+
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+        });
+    </script>
+
+</body>
+</html>

@@ -11,9 +11,6 @@
     <meta property="og:url" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/">
     <meta property="og:image" content="https://rotciv88.github.io/Trabajo-Exposici-n-Cloud-Computing-.-Asignatura-de-inform-tica-.-Curso-2013---2014-/Cloud%20compiuting%20A.M.V.%20Presentacion.jpg">
 
-    <!-- Estilos necesarios para PDF.js AnnotationLayer -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css">
-
     <style>
         body {
             margin: 0;
@@ -45,28 +42,25 @@
             display: block;
             max-width: 100%;
             height: auto;
+            position: relative;
+            z-index: 1;
         }
 
-        /* La capa de anotaciones se superpone exactamente sobre el canvas */
         .annotation-layer {
             position: absolute;
             top: 0;
             left: 0;
-            right: 0;
-            bottom: 0;
-            pointer-events: none; /* Permite clics solo en los enlaces */
+            pointer-events: none;
+            z-index: 2;
         }
 
         .annotation-layer a {
-            pointer-events: auto; /* Reactiva los clics en los enlaces */
+            pointer-events: auto;
             display: block;
             position: absolute;
             cursor: pointer;
             background: transparent;
-        }
-
-        .annotation-layer a:hover {
-            background: rgba(0, 100, 255, 0.1);
+            z-index: 3;
         }
     </style>
 </head>
@@ -74,11 +68,9 @@
 
     <div id="pdf-container"></div>
 
-    <!-- PDF.js principal y visor con AnnotationLayer -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.js"></script>
     <script>
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
         const pdfUrl = 'Cloud compiuting A.M.V. Presentacion.pdf';
 
@@ -87,26 +79,19 @@
                 const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
                 const container = document.getElementById('pdf-container');
 
-                // Necesitamos un EventBus y LinkService para AnnotationLayer
-                const eventBus = new pdfjsViewer.EventBus();
-                const linkService = new pdfjsViewer.PDFLinkService({ eventBus });
-
                 for (let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i);
                     const viewport = page.getViewport({ scale: 1.5 });
 
-                    // Contenedor de la página
                     const pageWrapper = document.createElement('div');
                     pageWrapper.className = 'page-wrapper';
 
-                    // Canvas (imagen)
                     const canvas = document.createElement('canvas');
                     canvas.height = viewport.height;
                     canvas.width = viewport.width;
                     const ctx = canvas.getContext('2d');
                     pageWrapper.appendChild(canvas);
 
-                    // Capa de anotaciones (enlaces)
                     const annotationLayerDiv = document.createElement('div');
                     annotationLayerDiv.className = 'annotation-layer';
                     annotationLayerDiv.style.width = viewport.width + 'px';
@@ -115,22 +100,49 @@
 
                     container.appendChild(pageWrapper);
 
-                    // Renderizar canvas
                     await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
-                    // Renderizar anotaciones (enlaces)
                     const annotations = await page.getAnnotations();
-                    const annotationLayer = new pdfjsViewer.AnnotationLayer({
-                        div: annotationLayerDiv,
-                        viewport: viewport,
-                        linkService: linkService
-                    });
-                    await annotationLayer.render({
-                        viewport: viewport.clone({ dontFlip: true }),
-                        div: annotationLayerDiv,
-                        annotations: annotations,
-                        page: page,
-                        linkService: linkService
+
+                    annotations.forEach(annot => {
+                        if (annot.subtype !== 'Link' || !annot.url) return;
+
+                        const rect = annot.rect;
+                        if (!rect || rect.length < 4) return;
+
+                        const [x1, y1, x2, y2] = rect;
+                        const point1 = viewport.convertToViewportPoint(x1, y1);
+                        const point2 = viewport.convertToViewportPoint(x2, y2);
+
+                        const left = Math.min(point1[0], point2[0]);
+                        const top = Math.min(point1[1], point2[1]);
+                        const width = Math.abs(point2[0] - point1[0]);
+                        const height = Math.abs(point2[1] - point1[1]);
+
+                        if (width === 0 || height === 0) return;
+
+                        const link = document.createElement('a');
+                        link.href = annot.url;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.style.position = 'absolute';
+                        link.style.left = left + 'px';
+                        link.style.top = top + 'px';
+                        link.style.width = width + 'px';
+                        link.style.height = height + 'px';
+                        link.style.pointerEvents = 'auto';
+                        link.style.cursor = 'pointer';
+                        link.style.background = 'transparent';
+                        link.style.zIndex = '3';
+
+                        link.addEventListener('mouseenter', () => {
+                            link.style.background = 'rgba(0, 100, 255, 0.1)';
+                        });
+                        link.addEventListener('mouseleave', () => {
+                            link.style.background = 'transparent';
+                        });
+
+                        annotationLayerDiv.appendChild(link);
                     });
                 }
             } catch (e) {
@@ -138,13 +150,6 @@
                 document.getElementById('pdf-container').innerHTML = '<p>No se pudo cargar la presentación.</p>';
             }
         }
-
-        // Protección anticopia (a nivel de página, no dentro del canvas)
-        document.addEventListener('contextmenu', e => e.preventDefault());
-        document.addEventListener('selectstart', e => e.preventDefault());
-        ['copy', 'cut'].forEach(event => {
-            document.addEventListener(event, e => e.preventDefault());
-        });
 
         renderPDFWithLinks();
     </script>
